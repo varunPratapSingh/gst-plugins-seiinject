@@ -19,17 +19,7 @@ static gboolean gst_h264_sei_inject_start(GstBaseTransform *base) {
     self->payload = g_strdup("Default SEI");
   return TRUE;
 }
-/*
-static gboolean gst_h264_sei_inject_transform_ip(GstBaseTransform *base, GstBuffer *buf) {
-  GstH264SeiInject *self = GST_H264_SEI_INJECT(base);
-  GstMapInfo map;
-  if (gst_buffer_map(buf, &map, GST_MAP_WRITE)) {
-    GST_DEBUG_OBJECT(self, "Injecting SEI payload: %s", self->payload);
-    gst_buffer_unmap(buf, &map);
-  }
-  return TRUE;
-}
-*/
+
 
 
 static GstFlowReturn
@@ -72,46 +62,6 @@ gst_h264_sei_inject_transform_ip (GstBaseTransform *base, GstBuffer *buf)
 }
 
 
-/*
-static GstFlowReturn
-gst_h264_sei_inject_transform_ip (GstBaseTransform *base, GstBuffer *buf)
-{
-    GstH264SeiInject *self = GST_H264_SEI_INJECT (base);
-
-    if (self->payload && strlen(self->payload) > 0) {
-        GST_INFO_OBJECT (self, "Injecting SEI payload: %s", self->payload);
-
-        const gchar *payload = self->payload;
-        guint payload_len = strlen(payload);
-
-        // Build SEI NAL
-        GstBuffer *sei_buf = gst_buffer_new_and_alloc(5 + payload_len + 1);
-        GstMapInfo map;
-        gst_buffer_map(sei_buf, &map, GST_MAP_WRITE);
-
-        // Start code
-        map.data[0] = 0x00;
-        map.data[1] = 0x00;
-        map.data[2] = 0x00;
-        map.data[3] = 0x01;
-        map.data[4] = 0x06;  // NAL unit type = SEI
-
-        // Payload (simple: just raw string)
-        memcpy(&map.data[5], payload, payload_len);
-        map.data[5 + payload_len] = 0x80; // rbsp_trailing_bits
-
-        gst_buffer_unmap(sei_buf, &map);
-
-        // Prepend SEI buffer before original
-        GstBuffer *out = gst_buffer_append(sei_buf, gst_buffer_ref(buf));
-
-        gst_buffer_copy_into(buf, out, GST_BUFFER_COPY_ALL, 0, -1);
-        gst_buffer_unref(out);
-    }
-
-    return GST_FLOW_OK;
-}
-*/
 static void gst_h264_sei_inject_set_property(GObject *object, guint prop_id, const GValue *value, GParamSpec *pspec) {
   GstH264SeiInject *self = GST_H264_SEI_INJECT(object);
   switch (prop_id) {
@@ -157,7 +107,6 @@ static void gst_h264_sei_inject_class_init(GstH264SeiInjectClass *klass) {
   base_class->start = gst_h264_sei_inject_start;
   base_class->transform_ip = gst_h264_sei_inject_transform_ip;
 
-  // ✅ Add pad templates for sink and src 
   GstCaps *caps = gst_caps_from_string("video/x-h264, stream-format=(string)byte-stream, alignment=(string)au");
 
   gst_element_class_add_pad_template(element_class,
